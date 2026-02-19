@@ -2,49 +2,64 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import AddBookmark from "@/components/AddBookmark";
-import BookmarkList from "@/components/BookmarkList";
 import Navbar from "@/components/Navbar";
+import { useRouter } from "next/navigation";
 
-export default function Dashboard() {
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
 
-const [user, setUser]: any = useState(null);
+  const [user, setUser] = useState<any>(null);
+  const router = useRouter();
 
-useEffect(() => {
+  useEffect(() => {
 
-supabase.auth.getUser().then(({ data }) => {
+    const getUser = async () => {
 
-if (!data.user) {
+      const { data } = await supabase.auth.getUser();
 
-window.location.href = "/";
+      if (!data.user) {
 
-} else {
+        router.replace("/");
 
-setUser(data.user);
+      } else {
 
-}
+        setUser(data.user);
 
-});
+      }
 
-}, []);
+    };
 
-if (!user) return null;
+    getUser();
 
-return (
+  }, [router]);
 
-<div>
+  if (!user) {
 
-<Navbar />
+    return (
+      <div className="flex justify-center items-center h-screen text-white">
+        Checking authentication...
+      </div>
+    );
 
-<div className="p-10">
+  }
 
-<AddBookmark user={user} />
+  return (
 
-<BookmarkList user={user} />
+    <div className="min-h-screen bg-gradient-to-br from-[#020617] via-[#0f172a] to-black text-white">
 
-</div>
+      <Navbar />
 
-</div>
+      <div className="p-10">
 
-);
+        {children}
+
+      </div>
+
+    </div>
+
+  );
+
 }

@@ -6,3 +6,16 @@ body {
 }
 
 
+.custom-scroll::-webkit-scrollbar {
+
+width: 6px;
+
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+
+background: linear-gradient(to bottom, cyan, indigo);
+
+border-radius: 10px;
+
+}

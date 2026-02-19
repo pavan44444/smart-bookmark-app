@@ -1,114 +1,227 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 
-export default function BookmarkList({ user }: any) {
+export default function BookmarkList({ user, refresh = 0 }: any) {
 
-const [bookmarks, setBookmarks] = useState<any[]>([]);
+  const [bookmarks, setBookmarks] = useState<any[]>([]);
+  const [sort, setSort] = useState("new");
+
+  // ✅ useCallback prevents stale closure
+  const fetchBookmarks = useCallback(async () => {
+
+    if (!user?.id) return;
+
+    const { data, error } = await supabase
+      .from("bookmarks")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: sort === "old" });
+
+    if (!error) {
+      setBookmarks(data || []);
+    }
+
+  }, [user?.id, sort]);
+
 
 useEffect(() => {
 
-fetchBookmarks();
+  if (!user?.id) return;
 
-const channel = supabase
+  fetchBookmarks();
 
-.channel("bookmarks")
+  const channel = supabase
+    .channel(`bookmarks-${user.id}`)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "bookmarks",
+        filter: `user_id=eq.${user.id}`,
+      },
+      (payload) => {
+        console.log("INSERT:", payload);
+        fetchBookmarks();
+      }
+    )
+    .on(
+      "postgres_changes",
+      {
+        event: "DELETE",
+        schema: "public",
+        table: "bookmarks",
+        filter: `user_id=eq.${user.id}`,
+      },
+      (payload) => {
+        console.log("DELETE:", payload);
 
-.on(
+        // ⭐ instant remove without fetch
+        setBookmarks(prev =>
+          prev.filter(b => b.id !== payload.old.id)
+        );
+      }
+    )
+    .subscribe();
 
-"postgres_changes",
+  return () => {
+    supabase.removeChannel(channel);
+  };
 
-{
+}, [user?.id, sort, refresh]);
 
-event: "*",
+const deleteBookmark = async (e: any, id: string) => {
 
-schema: "public",
+  e.stopPropagation();
 
-table: "bookmarks",
+  const confirmDelete = window.confirm(
+    "Are you sure you want to delete this bookmark?"
+  );
 
-},
+  if (!confirmDelete) return;
 
-fetchBookmarks
+  setBookmarks(prev => prev.filter(b => b.id !== id));
 
-)
-
-.subscribe();
-
-return () => {
-
-supabase.removeChannel(channel);
+  await supabase
+    .from("bookmarks")
+    .delete()
+    .eq("id", id);
 
 };
 
-}, []);
 
-const fetchBookmarks = async () => {
+  const openLink = (url: string) => {
+    window.open(url, "_blank");
+  };
 
-const { data } = await supabase
 
-.from("bookmarks")
 
-.select("*")
+  const formatDate = (date: string) => {
 
-.eq("user_id", user.id)
+    return new Date(date).toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
 
-.order("created_at", { ascending: false });
+  };
 
-setBookmarks(data || []);
 
-};
 
-const deleteBookmark = async (id: any) => {
+  const getFavicon = (url: string) => {
 
-await supabase.from("bookmarks").delete().eq("id", id);
+    try {
 
-};
+      const domain = new URL(url).hostname;
 
-return (
+      return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
 
-<div>
+    } catch {
 
-{bookmarks.map((b: any) => (
+      return null;
 
-<div
+    }
 
-key={b.id}
+  };
 
-className="bg-gray-800 p-4 mb-2 rounded flex justify-between"
 
->
 
-<div>
+  return (
 
-<h2>{b.title}</h2>
+    <div>
 
-<a href={b.url} target="_blank">
+      {/* FILTER */}
 
-{b.url}
+      <div className="flex justify-between mb-4">
 
-</a>
+        <h2 className="text-xl font-semibold">
+          Your Bookmarks
+        </h2>
 
-</div>
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value)}
+          className="bg-black border border-white/20 px-3 py-1 rounded"
+        >
 
-<button
+          <option value="new">Newest First</option>
+          <option value="old">Oldest First</option>
 
-onClick={() => deleteBookmark(b.id)}
+        </select>
 
-className="bg-red-500 px-3 py-1 rounded"
+      </div>
 
->
 
-Delete
 
-</button>
+      {/* LIST */}
 
-</div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
 
-))}
+        {bookmarks.map((bookmark) => (
 
-</div>
+          <div
+            key={bookmark.id}
+            onClick={() => openLink(bookmark.url)}
+            className="cursor-pointer bg-white/5 border border-white/10 rounded-xl p-5 hover:bg-white/10 transition"
+          >
 
-);
+            <div className="flex gap-3">
+
+              {getFavicon(bookmark.url) && (
+
+                <img
+                  src={getFavicon(bookmark.url)!}
+                  className="w-10 h-10"
+                />
+
+              )}
+
+              <div>
+
+                <h2 className="text-lg text-cyan-400">
+                  {bookmark.title}
+                </h2>
+
+                <p className="text-gray-400 text-sm">
+                  {bookmark.url}
+                </p>
+
+                <p className="text-gray-500 text-xs mt-1">
+                  Added: {formatDate(bookmark.created_at)}
+                </p>
+
+              </div>
+
+            </div>
+
+
+            <div className="text-right mt-3">
+
+              <button
+                onClick={(e) => deleteBookmark(e, bookmark.id)}
+                className="bg-red-500 px-3 py-1 rounded text-sm"
+              >
+
+                Delete
+
+              </button>
+
+            </div>
+
+
+          </div>
+
+        ))}
+
+      </div>
+
+
+    </div>
+
+  );
 
 }
