@@ -1,41 +1,79 @@
-<<<<<<< boomarkmanger1
-# smart-bookmark-app
-Bookmark with features of adding, deleting, viewing the bookmarks.
-=======
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Smart Bookmark Manager
 
-## Getting Started
+Smart Bookmark Manager is a full-stack web application that allows users to securely save, manage, and delete bookmarks with realtime synchronization. The application is built using modern technologies and provides a clean, fast, and responsive user experience.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 🚀 Features
+
+* Secure Google Authentication using Supabase Auth
+* Add new bookmarks with title and URL
+* Delete bookmarks
+* Realtime synchronization across multiple browser tabs
+* Responsive design for mobile, tablet, and desktop
+* Clean and user-friendly interface
+
+---
+
+## 🛠️ Tech Stack
+
+**Frontend:**
+Next.js, React, Tailwind CSS
+
+**Backend:**
+Supabase (PostgreSQL, Authentication, Realtime)
+
+---
+
+## ⚙️ Setup Instructions
+
+1. Clone the repository
+
+```
+git clone https://github.com/pavan44444/smart-bookmark-app.git
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+npm install
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. Create `.env.local` and add:
 
-## Learn More
+```
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_key
+```
 
-To learn more about Next.js, take a look at the following resources:
+4. Run the project
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🎯 Assessment Completion
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+This project includes:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
->>>>>>> boomarkmanager1
+* Authentication implementation
+* Bookmark CRUD functionality
+* Supabase database integration
+* Realtime updates
+* Responsive UI
+* Clean and maintainable code
+
+---
+
+## 👨‍💻 Author
+
+Pavan
+GitHub: https://github.com/pavan44444
+
+---
+
+## 📌 Note
+
+This project was developed as part of a technical assessment.
