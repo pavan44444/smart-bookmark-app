@@ -3,20 +3,18 @@
 import { supabase } from "@/lib/supabase";
 
 export default function Home() {
-
   const login = async () => {
-   await supabase.auth.signInWithOAuth({
-  provider: "google",
-  options: { redirectTo: `${window.location.origin}/dashboard` },
-});
-
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: process.env.NEXT_PUBLIC_REDIRECT_URL,
+      },
+    });
   };
 
   return (
     <div className="h-screen flex items-center justify-center bg-gradient-to-br from-black to-slate-900">
-
       <div className="bg-white/5 p-10 rounded-xl border border-white/10 text-center">
-
         <h1 className="text-3xl font-bold text-white mb-6">
           Smart Bookmark Manager
         </h1>
@@ -27,9 +25,7 @@ export default function Home() {
         >
           Login with Google
         </button>
-
       </div>
-
     </div>
   );
 }
